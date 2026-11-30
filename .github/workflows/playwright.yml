@@ -8,6 +8,10 @@ on:
     branches: [main]
 
 jobs:
+
+  # ==========================================
+  # TEST JOB
+  # ==========================================
   test:
     name: Playwright - ${{ matrix.browser }}
     timeout-minutes: 60
@@ -19,6 +23,7 @@ jobs:
         browser: [chromium, firefox, webkit]
 
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -37,10 +42,59 @@ jobs:
       - name: Run Playwright tests
         run: npx playwright test --project=${{ matrix.browser }}
 
-      - name: Upload Playwright report
+      # Upload blob report instead of HTML report
+      - name: Upload Playwright blob report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: blob-report-${{ matrix.browser }}
+          path: blob-report/
+          retention-days: 30
+
+
+  # ==========================================
+  # MERGE REPORTS JOB
+  # ==========================================
+  merge-reports:
+    name: Merge Playwright Reports
+
+    if: ${{ !cancelled() }}
+
+    needs: test
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Download Chromium + Firefox + WebKit blob reports
+      - name: Download Playwright blob reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports
+          merge-multiple: true
+
+      # Merge all browser reports into one HTML report
+      - name: Merge Playwright reports
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+
+      # Upload final combined report
+      - name: Upload combined Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-combined-report
           path: playwright-report/
           retention-days: 30
