@@ -19,7 +19,18 @@ test("text2 @Regression", async({page})=>{
     const currentTitle=await page.title();
     console.log("currentTitle is ",currentTitle)
 
-    await page.waitForTimeout(5000)
+   
     await expect(page).toHaveTitle(currentTitle);
     
+})
+test("test 3",async ({page})=>{
+    await page.goto("https://rahulshettyacademy.com/client");
+    await page.getByPlaceholder("email@example.com").fill("chde908@gmail.com")
+    await page.getByPlaceholder("enter your passsword").fill("Test@1234");
+    await page.locator("#login").click();
+
+    await page.waitForLoadState("load");
+    await page.locator("//div[@class='container']//div[1]//div[1]//div[1]//button[2]").click();
+
+    await page.waitForTimeout(3000)
 })
