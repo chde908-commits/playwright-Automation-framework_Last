@@ -1,34 +1,79 @@
 name: Playwright Tests
 
 on:
+  # Run on push to main
   push:
     branches: [main]
 
+  # Run when PR is created/updated against main
   pull_request:
     branches: [main]
+
+  # Nightly regression
   schedule:
-    - cron: '0 18 * * *' 
-  workflow_dispatch: 
+    - cron: '0 18 * * *'
+
+  # Manual execution
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Select browser to run'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - chromium
+          - firefox
+          - webkit
+
 
 jobs:
 
-  # ========================================== 
-  # TEST JOB
   # ==========================================
-  test:
+  # PLAYWRIGHT TEST
+  # ==========================================
+
+  playwright:
     name: Playwright - ${{ matrix.browser }}
-    timeout-minutes: 60
+
+    # For push / PR / schedule:
+    #   Run all browsers
+    #
+    # For manual execution:
+    #   Run selected browser
+    #   OR all browsers if "all" is selected
+    if: >
+      github.event_name != 'workflow_dispatch' ||
+      inputs.browser == 'all' ||
+      matrix.browser == inputs.browser
+
     runs-on: ubuntu-latest
+
+    timeout-minutes: 60
 
     strategy:
       fail-fast: false
+
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser:
+          - chromium
+          - firefox
+          - webkit
 
     steps:
 
+      # ------------------------------------------
+      # Checkout
+      # ------------------------------------------
+
       - name: Checkout repository
         uses: actions/checkout@v4
+
+
+      # ------------------------------------------
+      # Node.js
+      # ------------------------------------------
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,18 +81,37 @@ jobs:
           node-version: lts/*
           cache: npm
 
+
+      # ------------------------------------------
+      # Install dependencies
+      # ------------------------------------------
+
       - name: Install dependencies
         run: npm ci
+
+
+      # ------------------------------------------
+      # Install selected Playwright browser
+      # ------------------------------------------
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
+
+      # ------------------------------------------
+      # Run Playwright tests
+      # ------------------------------------------
+
       - name: Run Playwright tests
         run: npx playwright test --project=${{ matrix.browser }}
 
-      # Upload blob report instead of HTML report
-      - name: Upload Playwright blob report
-        if: ${{ !cancelled() }}
+
+      # ------------------------------------------
+      # Upload Blob Report
+      # ------------------------------------------
+
+      - name: Upload Playwright Blob Report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: blob-report-${{ matrix.browser }}
@@ -56,21 +120,32 @@ jobs:
 
 
   # ==========================================
-  # MERGE REPORTS JOB
+  # MERGE PLAYWRIGHT REPORTS
   # ==========================================
+
   merge-reports:
     name: Merge Playwright Reports
 
-    if: ${{ !cancelled() }}
+    needs: playwright
 
-    needs: test
+    # Run even if one browser test fails
+    if: always()
 
     runs-on: ubuntu-latest
 
     steps:
 
+      # ------------------------------------------
+      # Checkout
+      # ------------------------------------------
+
       - name: Checkout repository
         uses: actions/checkout@v4
+
+
+      # ------------------------------------------
+      # Setup Node.js
+      # ------------------------------------------
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -78,26 +153,43 @@ jobs:
           node-version: lts/*
           cache: npm
 
+
+      # ------------------------------------------
+      # Install dependencies
+      # ------------------------------------------
+
       - name: Install dependencies
         run: npm ci
 
-      # Download Chromium + Firefox + WebKit blob reports
-      - name: Download Playwright blob reports
+
+      # ------------------------------------------
+      # Download all browser blob reports
+      # ------------------------------------------
+
+      - name: Download Blob Reports
         uses: actions/download-artifact@v4
         with:
           pattern: blob-report-*
           path: all-blob-reports
           merge-multiple: true
 
-      # Merge all browser reports into one HTML report
-      - name: Merge Playwright reports
+
+      # ------------------------------------------
+      # Merge Blob Reports
+      # ------------------------------------------
+
+      - name: Merge Playwright Reports
         run: npx playwright merge-reports --reporter html ./all-blob-reports
 
-      # Upload final combined report
-      - name: Upload combined Playwright report
-        if: ${{ !cancelled() }}
+
+      # ------------------------------------------
+      # Upload merged HTML report
+      # ------------------------------------------
+
+      - name: Upload Merged Playwright Report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-combined-report
+          name: playwright-merged-report
           path: playwright-report/
           retention-days: 30
