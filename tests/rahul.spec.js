@@ -11,20 +11,23 @@ test("login to rahul app@Smoke", async ({page})=>{
 
 test("text2 @Regression", async({page})=>{
 
-    await page.goto("https://rahulshettyacademy.com/client");
+    await page.goto("/client");
     await page.getByPlaceholder("email@example.com").fill("chde908@gmail.com")
     await page.getByPlaceholder("enter your passsword").fill("Test@1234");
     await page.locator("#login").click();
     await page.waitForLoadState("load");
     const currentTitle=await page.title();
     console.log("currentTitle is ",currentTitle)
+    console.log("Current ENV:", process.env.ENV);
 
    
     await expect(page).toHaveTitle(currentTitle);
     
 })
 test("test 3",async ({page})=>{
-    await page.goto("https://rahulshettyacademy.com/client");
+    console.log(process.env.BASE_URL);
+    await page.goto("/client");
+    console.log("Current ENV:", process.env.ENV);
     await page.getByPlaceholder("email@example.com").fill("chde908@gmail.com")
     await page.getByPlaceholder("enter your passsword").fill("Test@1234");
     await page.locator("#login").click();
