@@ -52,7 +52,11 @@ export default defineConfig({
      
     baseURL: process.env.BASE_URL,
     
-    trace: 'on-first-retry',
+   trace: 'on-first-retry',
+
+  screenshot: 'only-on-failure',
+
+  video: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */
