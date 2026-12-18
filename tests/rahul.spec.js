@@ -40,3 +40,7 @@ test("test 3",async ({page})=>{
 
     await page.waitForTimeout(3000)
 })
+test("test 00 from git hub updated ", async ({page})
+     {
+         console.log("updated the code from github directtly")
+     })
