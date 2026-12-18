@@ -19,9 +19,11 @@ test("text2 @Regression", async({page})=>{
     const currentTitle=await page.title();
     console.log("currentTitle is ",currentTitle)
     console.log("Current ENV:", process.env.ENV);
-    // if(true){
+    // if(true){X
     //     test.fail();
     // }
+    console.log("abcd") 
+    //noofnnrjkfnjk
 
    
     await expect(page).toHaveTitle(currentTitle);
@@ -40,7 +42,15 @@ test("test 3",async ({page})=>{
 
     await page.waitForTimeout(3000)
 })
-test("test 00 from git hub updated ", async ({page})
+
+test("test 00 from git hub updated ", async ({page})=>
      {
          console.log("updated the code from github directtly")
      })
+
+test.only("test4",async ({page})=>{
+    await page.goto("/client");
+    
+    
+})
+
