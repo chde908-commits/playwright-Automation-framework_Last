@@ -1,3 +1,4 @@
+
 name: Playwright Tests
 
 on:
@@ -36,15 +37,14 @@ on:
           - qa
           - staging
 
-
 jobs:
 
   # ==========================================
-  # PLAYWRIGHT TEST
+  # PLAYWRIGHT TEST WITH SHARDING
   # ==========================================
 
   playwright:
-    name: Playwright - ${{ matrix.browser }}
+    name: Playwright - ${{ matrix.browser }} - Shard ${{ matrix.shard }}
 
     runs-on: ubuntu-latest
 
@@ -59,7 +59,13 @@ jobs:
       fail-fast: false
 
       matrix:
+        # Browser selection
         browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != 'all' && format('["{0}"]', inputs.browser) || '["chromium","firefox","webkit"]') }}
+
+        # Sharding configuration
+        shard:
+          - 1/2
+          - 2/2
 
     steps:
 
@@ -69,7 +75,6 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
-
 
       # ------------------------------------------
       # Node.js
@@ -81,14 +86,12 @@ jobs:
           node-version: lts/*
           cache: npm
 
-
       # ------------------------------------------
       # Install dependencies
       # ------------------------------------------
 
       - name: Install dependencies
         run: npm ci
-
 
       # ------------------------------------------
       # Install Playwright browser
@@ -97,14 +100,12 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
-
       # ------------------------------------------
-      # Run Playwright tests
+      # Run Playwright tests with sharding
       # ------------------------------------------
 
       - name: Run Playwright tests
-        run: npx playwright test --project=${{ matrix.browser }}
-
+        run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
 
       # ------------------------------------------
       # Upload Blob Report
@@ -114,10 +115,26 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: blob-report-${{ matrix.browser }}
+          name: blob-report-${{ matrix.browser }}-${{ strategy.job-index }}
           path: blob-report/
           retention-days: 30
 
+           
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'    
+          
+          # Upload Allure results from each browser and shard
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: allure-results/
+          retention-days: 30
+          if-no-files-found: warn
 
   # ==========================================
   # MERGE PLAYWRIGHT REPORTS
@@ -142,7 +159,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-
       # ------------------------------------------
       # Setup Node.js
       # ------------------------------------------
@@ -153,7 +169,6 @@ jobs:
           node-version: lts/*
           cache: npm
 
-
       # ------------------------------------------
       # Install dependencies
       # ------------------------------------------
@@ -161,9 +176,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-
       # ------------------------------------------
-      # Download all browser blob reports
+      # Download all browser and shard reports
       # ------------------------------------------
 
       - name: Download Blob Reports
@@ -173,14 +187,12 @@ jobs:
           path: all-blob-reports
           merge-multiple: true
 
-
       # ------------------------------------------
       # Merge Blob Reports
       # ------------------------------------------
 
       - name: Merge Playwright Reports
         run: npx playwright merge-reports --reporter html ./all-blob-reports
-
 
       # ------------------------------------------
       # Upload merged HTML report
@@ -193,3 +205,52 @@ jobs:
           name: playwright-merged-report
           path: playwright-report/
           retention-days: 30
+      
+        # ==========================================
+  # MERGE ALLURE RESULTS AND GENERATE REPORT
+  # ==========================================
+
+  allure-report:
+    name: Generate Combined Allure Report
+
+    needs: playwright
+    if: always()
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Download Allure results from all six jobs
+      - name: Download Allure Results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+
+      # Generate one combined Allure report
+      - name: Generate Allure Report
+        run: npx allure generate ./allure-results --clean -o ./allure-report
+
+      # Upload the combined report
+      - name: Upload Combined Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-allure-report
+          path: allure-report/
+          retention-days: 30
+          if-no-files-found: warn
+    
