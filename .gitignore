@@ -5,7 +5,10 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-.env.qa
 .env.staging
 /allure-report/
 /allure-results/
+.playwright-mcp/
+.DS_Store
+Thumbs.db
+.vscode
