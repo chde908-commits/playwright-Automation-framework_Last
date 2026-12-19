@@ -62,10 +62,10 @@ jobs:
         # Browser selection
         browser: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser != 'all' && format('["{0}"]', inputs.browser) || '["chromium","firefox","webkit"]') }}
 
-        # Sharding configuration
-        shard:
-          - 1/2
-          - 2/2
+        # # Sharding configuration
+        # shard:
+        #   - 1/2
+        #   - 2/2
 
     steps:
 
