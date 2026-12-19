@@ -19,7 +19,7 @@ test("text2 @Regression", async({page})=>{
     const currentTitle=await page.title();
     console.log("currentTitle is ",currentTitle)
     console.log("Current ENV:", process.env.ENV);
-   
+
 
    
     await expect(page).toHaveTitle(currentTitle);
