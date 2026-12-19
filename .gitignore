@@ -6,9 +6,10 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 .env.staging
+.env.qa
 /allure-report/
 /allure-results/
 .playwright-mcp/
 .DS_Store
 Thumbs.db
-.vscode
+
