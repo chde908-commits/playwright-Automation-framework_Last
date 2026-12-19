@@ -51,4 +51,9 @@ test("test4",async ({page})=>{
     
 })
 
+test("creating new test case in rahul.spec.js file", async ({page})=>{
+    console.log("created new file in rahul.spec.js and adding it and sharing it to git ");
+
+})
+
 
