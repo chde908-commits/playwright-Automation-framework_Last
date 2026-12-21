@@ -10,7 +10,7 @@ class LoginPage {
     }
 
     async goto(){
-        await this.page.goto("./");
+        await this.page.goto("/client");
 
     }
 
