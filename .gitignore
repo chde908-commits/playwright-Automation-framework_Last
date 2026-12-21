@@ -5,8 +5,8 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-.env.staging
-/.env.qa/
+
+
 /allure-report/
 /allure-results/
 .playwright-mcp/

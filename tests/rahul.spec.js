@@ -2,7 +2,7 @@ const {test,expect}=require("@playwright/test");
 
 test("login to rahul app@Smoke", async ({page})=>{
 
-    await page.goto("/client");
+    await page.goto("./");
     let title=await page.title();
     console.log(title);
     await expect(page).toHaveTitle(/Let's Shop/)
@@ -11,7 +11,7 @@ test("login to rahul app@Smoke", async ({page})=>{
 
 test("text2 @Regression", async({page})=>{
 
-    await page.goto("/client");
+    await page.goto("./");
     await page.getByPlaceholder("email@example.com").fill("chde908@gmail.com")
     await page.getByPlaceholder("enter your passsword").fill("Test@1234");
     await page.locator("#login").click();
@@ -25,7 +25,7 @@ test("text2 @Regression", async({page})=>{
 })
 test("test 3",async ({page})=>{
     console.log(process.env.BASE_URL);
-    await page.goto("/client");
+    await page.goto("./");
     console.log("Current ENV:", process.env.ENV);
     await page.getByPlaceholder("email@example.com").fill("chde908@gmail.com")
     await page.getByPlaceholder("enter your passsword").fill("Test@1234");
@@ -42,7 +42,7 @@ test("test 00 from git hub updated ", async ({page})=>
      })
 
 test("test4",async ({page})=>{
-    await page.goto('/client');
+    await page.goto('./');
     
     
 })
