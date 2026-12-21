@@ -17,7 +17,7 @@ export default defineConfig({
   testDir: './tests',
 
   // Run tests in parallel
-  fullyParallel: true,
+  fullyParallel: false,
 
   // Prevent test.only in CI
   forbidOnly: !!process.env.CI,
@@ -26,7 +26,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
 
   // Worker configuration
-  workers: process.env.CI ? 2 : 4,
+  workers: process.env.CI ? 2 : 2,
 
   // Reporters
   reporter: process.env.CI
