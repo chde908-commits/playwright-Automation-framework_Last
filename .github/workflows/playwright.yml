@@ -45,7 +45,7 @@ jobs:
     # Environment variables
     env:
       
-      # BASE_URL: ${{ vars.QA_BASE_URL }}
+      BASE_URL: ${{ vars.QA_BASE_URL }}
 
       USER_1_USERNAME: ${{ secrets.USER_1_USERNAME }}
       USER_1_PASSWORD: ${{ secrets.USER_1_PASSWORD }}

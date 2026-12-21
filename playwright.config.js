@@ -4,12 +4,18 @@ import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 
 // Load environment variables locally.
-// Default environment: QA.
-// Example: ENV=staging npx playwright test
+// CI gets environment variables directly from GitHub Actions.
 if (!process.env.CI) {
   dotenv.config({
     path: `.env.${process.env.ENV || 'qa'}`
   });
+}
+
+// Validate required environment variables
+if (!process.env.BASE_URL) {
+  throw new Error(
+    'BASE_URL is missing. Check your .env.qa or GitHub Actions variables.'
+  );
 }
 
 export default defineConfig({
@@ -26,7 +32,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
 
   // Worker configuration
-  workers: process.env.CI ? 2 : 2,
+  workers: 2,
 
   // Reporters
   reporter: process.env.CI
@@ -57,13 +63,12 @@ export default defineConfig({
 
   // Browser projects
   projects: [
-
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
 
-    // Multiple browser execution (can enable later)
+    // Enable later if required
     // {
     //   name: 'firefox',
     //   use: { ...devices['Desktop Firefox'] },
@@ -73,7 +78,6 @@ export default defineConfig({
     //   name: 'webkit',
     //   use: { ...devices['Desktop Safari'] },
     // },
-
   ],
 
 });
