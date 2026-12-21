@@ -9,7 +9,7 @@ test.describe("login with valid and invalid credentials", () => {
     test("my first login pom test", async ({ page }) => {
 
         const loginpage = new LoginPage(page);
-        await loginpage.goto('/');
+        await loginpage.goto();
         await loginpage.login(process.env.USER_1_USERNAME, process.env.USER_1_PASSWORD);
         const title = await page.title();
         console.log("title of the page is ::", title)
@@ -19,7 +19,7 @@ test.describe("login with valid and invalid credentials", () => {
     test("login with invalid credentials", async ({ page }) => {
 
         const loginpage = new LoginPage(page);
-        await loginpage.goto('/');
+        await loginpage.goto();
         await loginpage.invalidLogin(process.env.USER_1_USERNAME, process.env.USER_1_PASSWORD + "123");
         const errorMESSAGE = await loginpage.incorrectEmailOrPasswordError.innerText();
         console.log(errorMESSAGE)
@@ -33,7 +33,7 @@ test("add product to cart", async ({ page }) => {
     const loginpage = new LoginPage(page);
     const dashboardpage = new DashBoardPage(page)
 
-    await loginpage.goto('/');
+    await loginpage.goto();
     await loginpage.login(process.env.USER_1_USERNAME, process.env.USER_1_PASSWORD);
 
     await expect(page).toHaveTitle(testdata.dashboardPageTitle);
@@ -51,7 +51,7 @@ test("product count",async ({page})=>{
     const loginpage = new LoginPage(page);
     const dashboardpage = new DashBoardPage(page)
 
-    await loginpage.goto('/');
+    await loginpage.goto();
     await loginpage.login(process.env.USER_1_USERNAME, process.env.USER_1_PASSWORD);
 
     await dashboardpage.allProductCard.first().waitFor({
